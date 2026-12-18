@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>앱스토어 국가별 순위</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --up: #D92D20;
+  --up-bg: rgb(217 45 32 / .10);
+  --down: #1570EF;
+  --down-bg: rgb(21 112 239 / .10);
+  --new: #067647;
+  --new-bg: rgb(6 118 71 / .10);
+  --mine-bg: rgb(17 18 20 / .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --up: #F97066;
+    --up-bg: rgb(249 112 102 / .16);
+    --down: #53B1FD;
+    --down-bg: rgb(83 177 253 / .16);
+    --new: #47CD89;
+    --new-bg: rgb(71 205 137 / .16);
+    --mine-bg: rgb(255 255 255 / .08);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Pretendard Variable", Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 2px;
+}
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.controls-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.country-trigger {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.country-trigger:active { transform: scale(.985); }
+.country-trigger-sub { font-size: 13px; font-weight: 500; color: var(--quiet); }
+.country-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 540px) { .country-grid { grid-template-columns: repeat(3, 1fr); } }
+.country-opt {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.country-opt.active { background: var(--key); color: var(--on-key); font-weight: 600; }
+
+.feed-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 14px;
+}
+.feed-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  height: 38px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.feed-btn.active { background: var(--card); color: var(--text); }
+
+.search-box { position: relative; }
+.search-input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0 38px 0 14px;
+  outline: none;
+}
+.search-input::placeholder { color: var(--faint); }
+.search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: none;
+}
+.clear-btn.show { display: block; }
+
+.list-card { background: var(--card); border-radius: 20px; padding: 8px; display: flex; flex-direction: column; }
+.app-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  color: inherit;
+  min-height: 62px;
+  cursor: pointer;
+}
+.app-row:hover { background: var(--fill); }
+.app-row.is-mine { background: var(--mine-bg); }
+.rank-col { width: 36px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rank-num { font-size: 16px; font-weight: 700; line-height: 1.1; }
+.rank-num.top3 { font-size: 18px; }
+.delta { font-size: 11px; font-weight: 600; line-height: 1.2; padding: 1px 5px; border-radius: 6px; }
+.delta.up { color: var(--up); background: var(--up-bg); }
+.delta.down { color: var(--down); background: var(--down-bg); }
+.delta.new { color: var(--new); background: var(--new-bg); }
+.delta.same { color: var(--faint); }
+
+.app-icon { width: 48px; height: 48px; border-radius: 11px; background: var(--fill); flex-shrink: 0; object-fit: cover; }
+.app-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.app-name { font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { font-size: 12px; color: var(--quiet); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--on-key); background: var(--key); padding: 1px 6px; border-radius: 6px; margin-right: 5px; }
+.price-pill { flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--text); background: var(--fill); padding: 6px 10px; border-radius: 999px; }
+.state-msg { padding: 36px 16px; text-align: center; color: var(--quiet); font-size: 14px; }
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .42);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+  padding: 12px;
+}
+@media (min-width: 600px) { .sheet-backdrop { align-items: center; } }
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  background: var(--card);
+  border-radius: 22px;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.sheet-top { display: flex; align-items: center; gap: 12px; }
+.sheet-icon { width: 58px; height: 58px; border-radius: 14px; background: var(--fill); flex-shrink: 0; object-fit: cover; }
+.sheet-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.sheet-sub { font-size: 13px; color: var(--quiet); margin-top: 2px; }
+.sheet-close { margin-left: auto; appearance: none; border: 0; background: var(--fill); color: var(--text); width: 34px; height: 34px; border-radius: 999px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stat-box { background: var(--fill); border-radius: 12px; padding: 10px 12px; }
+.stat-label { font-size: 11px; color: var(--quiet); }
+.stat-val { font-size: 14px; font-weight: 700; margin-top: 3px; }
+.sheet-desc { font-size: 13px; line-height: 1.5; color: var(--quiet); margin: 0; }
+.primary-link { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 14px; background: var(--key); color: var(--on-key); text-decoration: none; font-size: 14px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1 class="title">앱스토어 국가별 순위</h1>
+      <p class="meta" id="metaText">불러오는 중...</p>
+    </div>
+  </div>
+
+  <div class="controls-card">
+    <button class="country-trigger" id="countryTrigger" type="button">
+      <span id="countryTriggerLabel">🇰🇷 한국 (KR)</span>
+      <span class="country-trigger-sub">국가 변경 ▾</span>
+    </button>
+    <div class="feed-row" id="feedRow"></div>
+    <div class="search-box">
+      <input class="search-input" id="searchInput" type="search" placeholder="앱 이름, 개발사, 카테고리로 검색">
+      <button class="clear-btn" id="clearBtn" type="button" aria-label="검색어 지우기">×</button>
+    </div>
+  </div>
+
+  <div class="list-card" id="listCard">
+    <div class="state-msg">순위를 불러오고 있어요...</div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" id="sheetBody"></div>
+</div>
+
+<script>
+const COUNTRIES = [
+  { code: "kr", name: "한국", flag: "🇰🇷" },
+  { code: "us", name: "미국", flag: "🇺🇸" },
+  { code: "jp", name: "일본", flag: "🇯🇵" },
+  { code: "gb", name: "영국", flag: "🇬🇧" },
+  { code: "de", name: "독일", flag: "🇩🇪" },
+  { code: "fr", name: "프랑스", flag: "🇫🇷" },
+  { code: "ca", name: "캐나다", flag: "🇨🇦" },
+  { code: "au", name: "호주", flag: "🇦🇺" },
+  { code: "tw", name: "대만", flag: "🇹🇼" },
+  { code: "vn", name: "베트남", flag: "🇻🇳" },
+  { code: "sg", name: "싱가포르", flag: "🇸🇬" },
+  { code: "br", name: "브라질", flag: "🇧🇷" },
+  { code: "cn", name: "중국", flag: "🇨🇳" },
+  { code: "hk", name: "홍콩", flag: "🇭🇰" },
+  { code: "th", name: "태국", flag: "🇹🇭" },
+  { code: "id", name: "인도네시아", flag: "🇮🇩" },
+  { code: "my", name: "말레이시아", flag: "🇲🇾" },
+  { code: "ph", name: "필리핀", flag: "🇵🇭" },
+  { code: "in", name: "인도", flag: "🇮🇳" },
+  { code: "mx", name: "멕시코", flag: "🇲🇽" },
+  { code: "es", name: "스페인", flag: "🇪🇸" },
+  { code: "it", name: "이탈리아", flag: "🇮🇹" },
+  { code: "nl", name: "네덜란드", flag: "🇳🇱" },
+  { code: "se", name: "스웨덴", flag: "🇸🇪" },
+  { code: "no", name: "노르웨이", flag: "🇳🇴" },
+  { code: "dk", name: "덴마크", flag: "🇩🇰" },
+  { code: "fi", name: "핀란드", flag: "🇫🇮" },
+  { code: "ch", name: "스위스", flag: "🇨🇭" },
+  { code: "at", name: "오스트리아", flag: "🇦🇹" },
+  { code: "be", name: "벨기에", flag: "🇧🇪" },
+  { code: "pl", name: "폴란드", flag: "🇵🇱" },
+  { code: "pt", name: "포르투갈", flag: "🇵🇹" },
+  { code: "ie", name: "아일랜드", flag: "🇮🇪" },
+  { code: "nz", name: "뉴질랜드", flag: "🇳🇿" },
+  { code: "tr", name: "튀르키예", flag: "🇹🇷" },
+  { code: "sa", name: "사우디아라비아", flag: "🇸🇦" },
+  { code: "ae", name: "아랍에미리트", flag: "🇦🇪" },
+  { code: "il", name: "이스라엘", flag: "🇮🇱" },
+  { code: "za", name: "남아공", flag: "🇿🇦" },
+  { code: "ar", name: "아르헨티나", flag: "🇦🇷" },
+  { code: "cl", name: "칠레", flag: "🇨🇱" },
+  { code: "co", name: "콜롬비아", flag: "🇨🇴" },
+  { code: "pe", name: "페루", flag: "🇵🇪" },
+  { code: "ua", name: "우크라이나", flag: "🇺🇦" },
+  { code: "cz", name: "체코", flag: "🇨🇿" },
+  { code: "ro", name: "루마니아", flag: "🇷🇴" },
+  { code: "hu", name: "헝가리", flag: "🇭🇺" },
+  { code: "gr", name: "그리스", flag: "🇬🇷" }
+];
+
+const FEEDS = [
+  { id: "top-paid", label: "유료 인기" },
+  { id: "top-free", label: "무료 인기" },
+  { id: "top-grossing", label: "최고 매출" }
+];
+
+const CORP_PATTERNS = [
+  "apple", "google", "meta platforms", "instagram", "whatsapp", "facebook",
+  "microsoft", "openai", "anthropic", "perplexity", "x corp", "twitter",
+  "bytedance", "tiktok", "capcut", "lemon8", "tencent", "krafton", "nexon",
+  "netmarble", "ncsoft", "nc corp", "kakao", "naver", "line ", "line corporation", "nhn",
+  "coupang", "woowa", "viva republica", "toss", "karrot", "daangn",
+  "sk telecom", "sk planet", "kt corporation", "lg uplus", "lg electronics",
+  "samsung", "shinhan", "kb kookmin", "hana bank", "woori", "hyundai",
+  "netflix", "spotify", "youtube", "disney", "amazon", "twitch",
+  "adobe", "canva", "notion", "slack", "zoom", "dropbox", "figma",
+  "roblox", "supercell", "riot games", "electronic arts", "ubisoft",
+  "activision", "blizzard", "nintendo", "sony", "bandai", "konami",
+  "mihoyo", "hoyoverse", "cognosphere", "baidu", "alibaba", "shein",
+  "temu", "aliexpress", "grab", "uber", "airbnb", "booking.com",
+  "trip.com", "expedia", "duolingo", "snap inc", "pinterest", "reddit",
+  "linkedin", "paypal", "stripe", "coinbase", "robinhood", "garmin",
+  "gopro", "nikon", "canon", "lenovo", "hp inc", "dell",
+  "tving", "content wavve", "com2us", "devsisters", "playrix",
+  "century games", "dream games", "microfun", "meitu", "netstory", "storymatrix", "skywork ai"
+];
+
+function isCorpApp(it) {
+  const artist = (it.artist || "").toLowerCase();
+  const name = (it.name || "").toLowerCase();
+  return CORP_PATTERNS.some(p => artist.includes(p)) ||
+    ["chatgpt", "claude", "gemini", "grok", "threads", "tiktok", "instagram", "youtube", "netflix", "spotify", "coupang", "tving", "wavve", "배달의민족", "당근", "토스", "카카오톡"].some(k => name === k || name.startsWith(k + " ") || name.startsWith(k + ":"));
+}
+
+let currentCountry = localStorage.getItem("as_web_country") || "kr";
+let currentFeed = localStorage.getItem("as_web_feed") || "top-paid";
+let countryData = null;
+let queryText = "";
+
+const countryTrigger = document.getElementById("countryTrigger");
+const countryTriggerLabel = document.getElementById("countryTriggerLabel");
+const feedRow = document.getElementById("feedRow");
+const listCard = document.getElementById("listCard");
+const metaText = document.getElementById("metaText");
+const searchInput = document.getElementById("searchInput");
+const clearBtn = document.getElementById("clearBtn");
+const sheetBackdrop = document.getElementById("sheetBackdrop");
+const sheetBody = document.getElementById("sheetBody");
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function renderControls() {
+  const cObj = COUNTRIES.find(c => c.code === currentCountry);
+  countryTriggerLabel.textContent = cObj
+    ? `${cObj.flag} ${cObj.name} (${cObj.code.toUpperCase()})`
+    : currentCountry.toUpperCase();
+
+  feedRow.innerHTML = FEEDS.map(f => `
+    <button class="feed-btn ${f.id === currentFeed ? "active" : ""}" data-feed="${esc(f.id)}" type="button">
+      ${esc(f.label)}
+    </button>
+  `).join("");
+}
+
+function deltaBadge(it) {
+  if (it.delta_type === "up") return `<span class="delta up">▲${it.delta}</span>`;
+  if (it.delta_type === "down") return `<span class="delta down">▼${Math.abs(it.delta)}</span>`;
+  if (it.delta_type === "new") return `<span class="delta new">NEW</span>`;
+  if (it.delta_type === "same") return `<span class="delta same">-</span>`;
+  return "";
+}
+
+function renderList() {
+  if (!countryData) {
+    listCard.innerHTML = `<div class="state-msg">순위를 불러오고 있어요...</div>`;
+    return;
+  }
+  const allItems = (countryData.feeds && countryData.feeds[currentFeed]) || [];
+  const nonCorp = allItems.filter(it => !isCorpApp(it));
+  const q = queryText.trim().toLowerCase();
+  const filtered = nonCorp.filter(it => {
+    if (!q) return true;
+    return (
+      (it.name || "").toLowerCase().includes(q) ||
+      (it.artist || "").toLowerCase().includes(q) ||
+      (it.category || "").toLowerCase().includes(q)
+    );
+  });
+
+  const cObj = COUNTRIES.find(c => c.code === currentCountry);
+  const fObj = FEEDS.find(f => f.id === currentFeed);
+  const prevNote = countryData.prev_date ? ` · 전일(${countryData.prev_date}) 대비` : "";
+  const revNote = currentFeed === "top-grossing" ? " · 글로벌 추정 월매출" : "";
+  metaText.textContent = `${cObj ? cObj.flag + " " + cObj.name : currentCountry} · ${fObj ? fObj.label : currentFeed} · ${countryData.date}${prevNote}${revNote} · 대기업 제외 ${filtered.length}개`;
+
+  if (filtered.length === 0) {
+    listCard.innerHTML = `<div class="state-msg">표시할 앱이 없어요.</div>`;
+    return;
+  }
+
+  listCard.innerHTML = filtered.map(it => {
+    const mineTag = it.is_mine ? `<span class="mine-tag">내 앱</span>` : "";
+    const rightBadge = currentFeed === "top-grossing"
+      ? (it.est_revenue ? `${esc(it.est_revenue)}/월` : esc(it.price))
+      : esc(it.price);
+    return `
+      <button class="app-row ${it.is_mine ? "is-mine" : ""}" data-id="${esc(it.id)}" type="button">
+        <div class="rank-col">
+          <span class="rank-num ${it.rank <= 3 ? "top3" : ""}">${it.rank}</span>
+          ${deltaBadge(it)}
+        </div>
+        ${it.icon ? `<img class="app-icon" src="${esc(it.icon)}" alt="" loading="lazy">` : `<div class="app-icon"></div>`}
+        <div class="app-info">
+          <div class="app-name">${mineTag}${esc(it.name)}</div>
+          <div class="app-sub">${esc(it.category)} · ${esc(it.artist)}</div>
+        </div>
+        <div class="price-pill">${rightBadge}</div>
+      </button>
+    `;
+  }).join("");
+}
+
+async function loadCountry(cc) {
+  listCard.innerHTML = `<div class="state-msg">순위를 불러오는 중...</div>`;
+  try {
+    const res = await fetch(`data/${encodeURIComponent(cc)}.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error("not found");
+    countryData = await res.json();
+  } catch (e) {
+    countryData = null;
+    listCard.innerHTML = `<div class="state-msg">데이터를 불러오지 못했어요.</div>`;
+    return;
+  }
+  renderList();
+}
+
+function openCountryPicker() {
+  let filter = "";
+  function draw() {
+    const q = filter.trim().toLowerCase();
+    const list = COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+    const grid = document.getElementById("countryGrid");
+    if (!grid) return;
+    grid.innerHTML = list.map(c => `
+      <button class="country-opt ${c.code === currentCountry ? "active" : ""}" data-pick="${esc(c.code)}" type="button">
+        <span>${esc(c.flag)}</span><span>${esc(c.name)}</span>
+      </button>
+    `).join("");
+  }
+
+  sheetBody.innerHTML = `
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-title">국가 선택 (${COUNTRIES.length}개국)</div>
+        <div class="sheet-sub">원하는 앱스토어 국가를 고르세요</div>
+      </div>
+      <button class="sheet-close" id="sheetClose" type="button">×</button>
+    </div>
+    <input class="search-input" id="countrySearch" type="search" placeholder="국가명 또는 코드 검색 (예: 일본, US)">
+    <div class="country-grid" id="countryGrid"></div>
+  `;
+  sheetBackdrop.classList.add("open");
+  draw();
+  document.getElementById("sheetClose").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
+  document.getElementById("countrySearch").addEventListener("input", e => { filter = e.target.value; draw(); });
+  document.getElementById("countryGrid").addEventListener("click", e => {
+    const btn = e.target.closest("[data-pick]");
+    if (!btn) return;
+    currentCountry = btn.dataset.pick;
+    localStorage.setItem("as_web_country", currentCountry);
+    sheetBackdrop.classList.remove("open");
+    renderControls();
+    loadCountry(currentCountry);
+  });
+}
+
+async function openDetail(appId) {
+  const items = (countryData?.feeds && countryData.feeds[currentFeed]) || [];
+  const item = items.find(x => String(x.id) === String(appId));
+  if (!item) return;
+
+  sheetBody.innerHTML = `
+    <div class="sheet-top">
+      ${item.icon ? `<img class="sheet-icon" src="${esc(item.icon)}" alt="">` : `<div class="sheet-icon"></div>`}
+      <div>
+        <div class="sheet-title">${esc(item.name)}</div>
+        <div class="sheet-sub">${esc(item.artist)} · ${esc(item.category)}</div>
+      </div>
+      <button class="sheet-close" id="sheetClose" type="button">×</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-label">현재 순위</div><div class="stat-val">${item.rank}위 (${esc(item.price)})</div></div>
+      <div class="stat-box"><div class="stat-label">글로벌 월매출 (추정)</div><div class="stat-val">${item.est_revenue ? esc(item.est_revenue) : "-"} / ${item.est_downloads ? esc(item.est_downloads) + " DL" : "-"}</div></div>
+      <div class="stat-box"><div class="stat-label">평점 · 리뷰</div><div class="stat-val" id="dRating">불러오는 중...</div></div>
+      <div class="stat-box"><div class="stat-label">최초 출시 · 버전</div><div class="stat-val" id="dRelease">-</div></div>
+    </div>
+    <p class="sheet-desc" id="dDesc"></p>
+    <a class="primary-link" href="${esc(item.url)}" target="_blank" rel="noopener">App Store에서 열기</a>
+  `;
+  sheetBackdrop.classList.add("open");
+  document.getElementById("sheetClose").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
+
+  try {
+    const res = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(item.id)}&country=${encodeURIComponent(currentCountry)}`);
+    const data = await res.json();
+    const d = (data.results || [])[0];
+    if (d) {
+      const r = Number(d.averageUserRating || 0).toFixed(2);
+      const rc = Number(d.userRatingCount || 0).toLocaleString();
+      document.getElementById("dRating").textContent = Number(r) > 0 ? `★ ${r} (${rc}개)` : "평가 적음";
+      document.getElementById("dRelease").textContent = `${(d.releaseDate || "").slice(0, 10) || "-"} · v${d.version || "-"}`;
+      document.getElementById("dDesc").textContent = d.description ? d.description.slice(0, 280) + "..." : "";
+    }
+  } catch (e) {}
+}
+
+countryTrigger.addEventListener("click", openCountryPicker);
+feedRow.addEventListener("click", e => {
+  const btn = e.target.closest("[data-feed]");
+  if (!btn) return;
+  currentFeed = btn.dataset.feed;
+  localStorage.setItem("as_web_feed", currentFeed);
+  renderControls();
+  renderList();
+});
+listCard.addEventListener("click", e => {
+  const row = e.target.closest("[data-id]");
+  if (row) openDetail(row.dataset.id);
+});
+sheetBackdrop.addEventListener("click", e => {
+  if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open");
+});
+searchInput.addEventListener("input", e => {
+  queryText = e.target.value;
+  clearBtn.classList.toggle("show", queryText.length > 0);
+  renderList();
+});
+clearBtn.addEventListener("click", () => {
+  queryText = "";
+  searchInput.value = "";
+  clearBtn.classList.remove("show");
+  renderList();
+});
+
+renderControls();
+loadCountry(currentCountry);
+</script>
+</body>
+</html>
